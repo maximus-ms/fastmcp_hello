@@ -40,7 +40,9 @@ def add_numbers(a: int, b: int) -> int:
         The sum of the two numbers
     """
     result = a + b
-    print(f"Adding {a} + {b} = {result}")
+    # Log to stderr to avoid breaking JSON-RPC in STDIO mode
+    import sys
+    print(f"Adding {a} + {b} = {result}", file=sys.stderr)
     return result
 
 @mcp.tool
@@ -55,7 +57,9 @@ def multiply_numbers(a: float, b: float) -> float:
         The product of the two numbers
     """
     result = a * b
-    print(f"Multiplying {a} x {b} = {result}")
+    # Log to stderr to avoid breaking JSON-RPC in STDIO mode
+    import sys
+    print(f"Multiplying {a} x {b} = {result}", file=sys.stderr)
     return result
 
 @mcp.tool
@@ -192,38 +196,65 @@ Simply add new functions decorated with `@mcp.tool` to expand capabilities.
 if __name__ == "__main__":
     import sys
     import signal
+    import os
     
     def signal_handler(sig, frame):
         """Handle Ctrl+C gracefully"""
         try:
-            print("\n")
-            print("🛑 Server shutdown requested by user")
-            print("✅ FastMCP Hello Server stopped gracefully")
-            print("👋 Goodbye!")
+            # Always print shutdown messages to stderr to avoid breaking JSON-RPC
+            print("\n🛑 Server shutdown requested by user", file=sys.stderr)
+            print("✅ FastMCP Hello Server stopped gracefully", file=sys.stderr)
+            print("👋 Goodbye!", file=sys.stderr)
         except:
-            pass  # Ignore if stdout is closed
+            pass  # Ignore if stderr is closed
         sys.exit(0)
     
     # Register signal handler for Ctrl+C
     signal.signal(signal.SIGINT, signal_handler)
     
-    print("🚀 Starting FastMCP 2.0 Hello Server...")
-    print("📖 Server: Hello FastMCP")
-    print("🔧 Framework: FastMCP 2.0")
-    print("📚 Docs: https://gofastmcp.com")
-    print("=" * 50)
-    print("💡 Press Ctrl+C to stop the server")
-    print()
+    # Check if running in Docker
+    in_docker = os.path.exists('/.dockerenv') or os.environ.get('DOCKER_CONTAINER', False)
+    
+    # Only print startup messages to stderr when not in STDIO mode
+    use_http = os.environ.get('FASTMCP_HTTP', 'false').lower() == 'true'
+    
+    if use_http:
+        print("🚀 Starting FastMCP 2.0 Hello Server...")
+        print("📖 Server: Hello FastMCP")
+        print("🔧 Framework: FastMCP 2.0")
+        print("📚 Docs: https://gofastmcp.com")
+        if in_docker:
+            print("🐳 Running in Docker container")
+        print("=" * 50)
+        print("💡 Press Ctrl+C to stop the server")
+        print()
+    else:
+        # In STDIO mode, only log to stderr to avoid breaking JSON-RPC
+        import sys
+        print("🚀 Starting FastMCP 2.0 Hello Server (STDIO mode)...", file=sys.stderr)
+        if in_docker:
+            print("🐳 Running in Docker container", file=sys.stderr)
     
     try:
-        # Run the server
-        mcp.run()
+        # Run the server with HTTP transport
+        # Check if we should use HTTP mode
+        use_http = os.environ.get('FASTMCP_HTTP', 'false').lower() == 'true'
+        port = int(os.environ.get('FASTMCP_PORT', '8000'))
+        
+        if use_http:
+            print(f"🌐 Starting HTTP server on port {port}")
+            mcp.run(transport="sse", port=port, host="0.0.0.0")
+        else:
+            # In STDIO mode, log to stderr only
+            print("📡 Starting STDIO server", file=sys.stderr)
+            mcp.run()
     except KeyboardInterrupt:
         # This should be handled by the signal handler above
         pass
     except Exception as e:
         try:
-            print(f"\n❌ Server error: {e}")
-            print("💡 Check the logs above for more details")
+            # Always print errors to stderr
+            print(f"\n❌ Server error: {e}", file=sys.stderr)
+            print("💡 Check the logs above for more details", file=sys.stderr)
         except:
-            pass  # Ignore if stdout is closed
+            pass  # Ignore if stderr is closed

@@ -1,6 +1,9 @@
 # FastMCP 2.0 - Modern MCP Server Framework
 fastmcp>=2.0.0
 
-# Optional dependencies for enhanced functionality
+# HTTP transport dependencies
 uvicorn>=0.31.1
+requests>=2.31.0
+
+# Optional dependencies for enhanced functionality
 python-dotenv>=1.0.0

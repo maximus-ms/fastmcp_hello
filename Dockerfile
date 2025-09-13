@@ -21,16 +21,23 @@ COPY . .
 # Make server.py executable
 RUN chmod +x server.py
 
-# Expose port (if running in HTTP mode)
+# Expose port for HTTP mode (only if using HTTP mode)
 EXPOSE 8000
 
-# Set environment variables
+# Set environment variables for STDIO mode (default)
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONPATH=/app
+ENV FASTMCP_HTTP=false
+ENV FASTMCP_LOG_LEVEL=WARNING
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import requests; requests.get('http://localhost:8000/health')" || exit 1
+ENV DOCKER_CONTAINER=true
+
+# Health check for HTTP mode
+# HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    # CMD python -c "import requests; requests.get('http://localhost:8000/health', timeout=5)" || exit 1
+
+# For interactive mode, we need to handle signals properly
+STOPSIGNAL SIGINT
 
 # Run the FastMCP server
 CMD ["python", "server.py"]

@@ -44,18 +44,27 @@ This server demonstrates FastMCP 2.0's key capabilities:
 
 ### Claude Desktop Integration
 
-Add this configuration to your Claude Desktop MCP settings:
-
+**Option 1: Run directly with Python**
 ```json
 {
   "mcpServers": {
     "fastmcp-hello": {
-      "command": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello/.venv/bin/python",
+      "command": "python",
       "args": ["server.py"],
-      "cwd": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello",
-      "env": {
-        "PYTHONPATH": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello"
-      }
+      "cwd": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello"
+    }
+  }
+}
+```
+
+**Option 2: Run with Docker**
+```json
+{
+  "mcpServers": {
+    "fastmcp-hello": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "fastmcp-hello"],
+      "cwd": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello"
     }
   }
 }
@@ -63,20 +72,25 @@ Add this configuration to your Claude Desktop MCP settings:
 
 ### Docker Deployment
 
-**Build and run with Docker:**
+**Build the image:**
 ```bash
 docker build -t fastmcp-hello .
-docker run -p 8000:8000 fastmcp-hello
+```
+
+**Run with STDIO (for Claude Desktop):**
+```bash
+docker run --rm -i fastmcp-hello
+```
+
+**Run with HTTP (for testing):**
+```bash
+docker run --rm -p 8000:8000 -e FASTMCP_HTTP=true fastmcp-hello
+# Access at http://localhost:8000
 ```
 
 **Or use Docker Compose:**
 ```bash
-docker-compose up -d
-```
-
-**Run tests:**
-```bash
-docker-compose --profile test up test
+docker-compose up
 ```
 
 ## 💡 Usage Examples
