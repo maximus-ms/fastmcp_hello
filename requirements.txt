@@ -1,0 +1,6 @@
+# FastMCP 2.0 - Modern MCP Server Framework
+fastmcp>=2.0.0
+
+# Optional dependencies for enhanced functionality
+uvicorn>=0.31.1
+python-dotenv>=1.0.0

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "fastmcp-hello": {
+      "command": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello/.venv/bin/python",
+      "args": ["/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello/server.py"],
+      "cwd": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello",
+      "env": {
+        "PYTHONPATH": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello"
+      }
+    }
+  }
+}
