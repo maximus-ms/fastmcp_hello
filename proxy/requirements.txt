@@ -1,0 +1,5 @@
+# FastMCP 2.0 - For proxy functionality
+fastmcp>=2.0.0
+
+# # HTTP client for connecting to server
+# requests>=2.31.0

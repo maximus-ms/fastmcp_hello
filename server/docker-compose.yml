@@ -1,0 +1,22 @@
+services:
+  fastmcp-hello:
+    image: fastmcp-hello:latest
+    # build: .
+    container_name: fastmcp-hello-server
+    environment:
+      - PYTHONUNBUFFERED=1
+      - FASTMCP_HTTP=true   # Use HTTP mode for persistent server
+      - FASTMCP_PORT=8000
+    volumes:
+      - .:/app
+    working_dir: /app
+    ports:
+      - "8000:8000"
+    restart: unless-stopped  # Keep running always
+    command: python server.py
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

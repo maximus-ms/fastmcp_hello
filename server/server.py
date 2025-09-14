@@ -11,9 +11,12 @@ A comprehensive example demonstrating FastMCP 2.0 capabilities:
 from fastmcp import FastMCP
 from datetime import datetime
 import json
+import sys
+import os
 
 # Create FastMCP server instance
 mcp = FastMCP("Hello FastMCP 🚀")
+print_dst = sys.stderr if os.environ.get('FASTMCP_HTTP', 'false').lower() == 'false' else sys.stdout
 
 @mcp.tool
 def say_hello(name: str = "World") -> str:
@@ -26,6 +29,7 @@ def say_hello(name: str = "World") -> str:
         A friendly greeting message with timestamp
     """
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print(f"Saying hello to {name} at {timestamp}", file=print_dst)
     return f"Hello, {name}! 👋 Welcome to FastMCP 2.0! (Generated at {timestamp})"
 
 @mcp.tool
@@ -42,7 +46,7 @@ def add_numbers(a: int, b: int) -> int:
     result = a + b
     # Log to stderr to avoid breaking JSON-RPC in STDIO mode
     import sys
-    print(f"Adding {a} + {b} = {result}", file=sys.stderr)
+    print(f"Adding {a} + {b} = {result}", file=print_dst)
     return result
 
 @mcp.tool
@@ -59,7 +63,7 @@ def multiply_numbers(a: float, b: float) -> float:
     result = a * b
     # Log to stderr to avoid breaking JSON-RPC in STDIO mode
     import sys
-    print(f"Multiplying {a} x {b} = {result}", file=sys.stderr)
+    print(f"Multiplying {a} x {b} = {result}", file=print_dst)
     return result
 
 @mcp.tool
@@ -69,6 +73,7 @@ def get_server_status() -> dict:
     Returns:
         Dictionary containing server status, capabilities, and metadata
     """
+    print(f"Getting server status at {datetime.now().isoformat()}", file=print_dst)
     return {
         "server_name": "Hello FastMCP Server",
         "framework": "FastMCP 2.0",
@@ -94,6 +99,7 @@ def greeting_resource(name: str) -> str:
     Returns:
         Markdown formatted greeting resource
     """
+    print(f"Generating greeting resource for {name} at {datetime.now().isoformat()}", file=print_dst)
     return f"""# Personal Greeting for {name}
 
 Welcome to FastMCP 2.0, {name}! 🎉
@@ -122,6 +128,7 @@ def server_info_resource() -> str:
     Returns:
         Markdown formatted server information
     """
+    print(f"Generating server info resource at {datetime.now().isoformat()}", file=print_dst)
     return """# FastMCP Hello Server Information
 
 ## Overview
@@ -156,6 +163,7 @@ def math_help_resource() -> str:
     Returns:
         Markdown formatted math help guide
     """
+    print(f"Generating math help resource at {datetime.now().isoformat()}", file=print_dst)
     return """# Mathematical Operations Help
 
 ## Available Math Tools
@@ -202,9 +210,9 @@ if __name__ == "__main__":
         """Handle Ctrl+C gracefully"""
         try:
             # Always print shutdown messages to stderr to avoid breaking JSON-RPC
-            print("\n🛑 Server shutdown requested by user", file=sys.stderr)
-            print("✅ FastMCP Hello Server stopped gracefully", file=sys.stderr)
-            print("👋 Goodbye!", file=sys.stderr)
+            print("\n🛑 Server shutdown requested by user", file=print_dst)
+            print("✅ FastMCP Hello Server stopped gracefully", file=print_dst)
+            print("👋 Goodbye!", file=print_dst)
         except:
             pass  # Ignore if stderr is closed
         sys.exit(0)
@@ -219,21 +227,21 @@ if __name__ == "__main__":
     use_http = os.environ.get('FASTMCP_HTTP', 'false').lower() == 'true'
     
     if use_http:
-        print("🚀 Starting FastMCP 2.0 Hello Server...")
-        print("📖 Server: Hello FastMCP")
-        print("🔧 Framework: FastMCP 2.0")
-        print("📚 Docs: https://gofastmcp.com")
+        print("🚀 Starting FastMCP 2.0 Hello Server...", file=print_dst)
+        print("📖 Server: Hello FastMCP", file=print_dst)
+        print("🔧 Framework: FastMCP 2.0", file=print_dst)
+        print("📚 Docs: https://gofastmcp.com", file=print_dst)
         if in_docker:
-            print("🐳 Running in Docker container")
-        print("=" * 50)
-        print("💡 Press Ctrl+C to stop the server")
+            print("🐳 Running in Docker container", file=print_dst)
+        print("=" * 50, file=print_dst)
+        print("💡 Press Ctrl+C to stop the server", file=print_dst)
         print()
     else:
         # In STDIO mode, only log to stderr to avoid breaking JSON-RPC
         import sys
-        print("🚀 Starting FastMCP 2.0 Hello Server (STDIO mode)...", file=sys.stderr)
+        print("🚀 Starting FastMCP 2.0 Hello Server (STDIO mode)...", file=print_dst)
         if in_docker:
-            print("🐳 Running in Docker container", file=sys.stderr)
+            print("🐳 Running in Docker container", file=print_dst)
     
     try:
         # Run the server with HTTP transport
@@ -242,11 +250,11 @@ if __name__ == "__main__":
         port = int(os.environ.get('FASTMCP_PORT', '8000'))
         
         if use_http:
-            print(f"🌐 Starting HTTP server on port {port}")
+            print(f"🌐 Starting HTTP server on port {port}", file=print_dst)
             mcp.run(transport="sse", port=port, host="0.0.0.0")
         else:
             # In STDIO mode, log to stderr only
-            print("📡 Starting STDIO server", file=sys.stderr)
+            print("📡 Starting STDIO server", file=print_dst)
             mcp.run()
     except KeyboardInterrupt:
         # This should be handled by the signal handler above
@@ -254,7 +262,7 @@ if __name__ == "__main__":
     except Exception as e:
         try:
             # Always print errors to stderr
-            print(f"\n❌ Server error: {e}", file=sys.stderr)
-            print("💡 Check the logs above for more details", file=sys.stderr)
+            print(f"\n❌ Server error: {e}", file=print_dst)
+            print("💡 Check the logs above for more details", file=print_dst)
         except:
             pass  # Ignore if stderr is closed

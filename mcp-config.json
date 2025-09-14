@@ -11,6 +11,16 @@
     "fastmcp-hello-docker": {
       "command": "docker",
       "args": ["run", "--rm", "-i", "fastmcp-hello"]
+    },
+    "fastmcp-hello-proxy-docker": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "fastmcp-proxy"],
+      "cwd": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello"
+    },
+    "fastmcp-hello-proxy-python": {
+      "command": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello/.venv/bin/python",
+      "args": ["/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello/proxy/proxy.py"],
+      "cwd": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello"
     }
   }
 }

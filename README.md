@@ -37,7 +37,7 @@ This server demonstrates FastMCP 2.0's key capabilities:
 
 3. **Run the server:**
    ```bash
-   python server.py
+   python server/server.py
    ```
 
 ## 🔧 Configuration
@@ -74,6 +74,7 @@ This server demonstrates FastMCP 2.0's key capabilities:
 
 **Build the image:**
 ```bash
+cd server
 docker build -t fastmcp-hello .
 ```
 
