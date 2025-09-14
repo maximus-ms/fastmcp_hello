@@ -21,77 +21,111 @@ This server demonstrates FastMCP 2.0's key capabilities:
 
 ### Prerequisites
 - Python 3.8+
-- pip or conda
+- Docker Desktop
+- Claude Desktop or Cursor IDE
 
-### Installation
+### Installation & Setup
 
-1. **Clone or navigate to this directory:**
+1. **Navigate to the project directory:**
    ```bash
    cd /Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello
    ```
 
-2. **Install dependencies:**
+2. **Start the persistent server:**
    ```bash
-   pip install -r requirements.txt
+   cd server && docker build -t fastmcp-hello . && docker-compose up -d
    ```
 
-3. **Run the server:**
+3. **Build the proxy image:**
    ```bash
-   python server/server.py
+   cd proxy && docker build -t fastmcp-proxy .
    ```
+
+## 🏗️ Architecture
+
+This project uses a **persistent server + ephemeral proxy** architecture:
+
+```
+Claude Desktop → Docker Proxy (STDIO) → Persistent Server (HTTP/SSE)
+```
+
+### Components:
+- **Persistent Server** (`server/`): FastMCP server running in HTTP mode via Docker Compose
+- **Ephemeral Proxy** (`proxy/`): STDIO-to-HTTP bridge that Claude Desktop runs on-demand
+- **Configurable Connection**: Proxy can connect to local or remote servers
 
 ## 🔧 Configuration
 
 ### Claude Desktop Integration
 
-**Option 1: Run directly with Python**
-```json
-{
-  "mcpServers": {
-    "fastmcp-hello": {
-      "command": "python",
-      "args": ["server.py"],
-      "cwd": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello"
-    }
-  }
-}
-```
-
-**Option 2: Run with Docker**
+**Current Setup (Recommended):**
 ```json
 {
   "mcpServers": {
     "fastmcp-hello": {
       "command": "docker",
-      "args": ["run", "--rm", "-i", "fastmcp-hello"],
-      "cwd": "/Users/maksymp/home_work/mcp/my_mcp/fastmcp_hello"
+      "args": [
+        "run", "--rm", "-i", "--network", "host",
+        "-e", "FASTMCP_SERVER_URL=http://localhost:8000/sse",
+        "fastmcp-proxy"
+      ]
     }
   }
 }
 ```
 
-### Docker Deployment
 
-**Build the image:**
+### Remote Server Connection
+
+To connect to a remote FastMCP server, simply change the server URL:
+
+```json
+{
+  "mcpServers": {
+    "remote-fastmcp": {
+      "command": "docker",
+      "args": [
+        "run", "--rm", "-i", "--network", "host",
+        "-e", "FASTMCP_SERVER_URL=https://your-server.com:8000/sse",
+        "fastmcp-proxy"
+      ]
+    }
+  }
+}
+```
+
+## 🐳 Docker Commands
+
+### Server Management
 ```bash
+# Start persistent server
 cd server
-docker build -t fastmcp-hello .
+docker build -t fastmcp-hello . # if need to reassembly the server docker img
+docker-compose up -d
+
+# Check server status
+docker-compose ps
+
+# View server logs
+docker-compose logs -f
+
+# Stop server
+docker-compose down
 ```
 
-**Run with STDIO (for Claude Desktop):**
+### Proxy Management
 ```bash
-docker run --rm -i fastmcp-hello
+# Build proxy image
+cd proxy && docker build -t fastmcp-proxy .
+
+# Test proxy manually
+echo '{"jsonrpc": "2.0", "id": "test", "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1.0"}}}' | docker run --rm -i --network host fastmcp-proxy
 ```
 
-**Run with HTTP (for testing):**
+### Health Checks
 ```bash
-docker run --rm -p 8000:8000 -e FASTMCP_HTTP=true fastmcp-hello
-# Access at http://localhost:8000
-```
-
-**Or use Docker Compose:**
-```bash
-docker-compose up
+# Check server health (should return SSE stream)
+curl http://localhost:8000/sse
 ```
 
 ## 💡 Usage Examples
@@ -153,15 +187,6 @@ def my_resource(id: str) -> str:
 mcp.run()
 ```
 
-## 🧪 Testing
-
-Run the included test script:
-```bash
-python test_server.py
-```
-
-This will verify all tools and resources are working correctly.
-
 ## 📖 FastMCP 2.0 Benefits
 
 - **🚀 Fast**: Minimal boilerplate, maximum productivity
@@ -179,8 +204,3 @@ This will verify all tools and resources are working correctly.
 
 ## 📝 License
 
-This example is provided as-is for educational and development purposes.
-
----
-
-**Built with ❤️ using FastMCP 2.0**
